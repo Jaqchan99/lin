@@ -50,13 +50,6 @@ function getTitleLayout(name: string, widthFactor: number) {
   return { lines, size }
 }
 
-function formatRecipe(cocktail: Cocktail) {
-  return cocktail.ingredients
-    .map(({ measure, name }) => `${measure} ${name}.`)
-    .join(' ')
-    .toUpperCase()
-}
-
 export function CocktailCard({
   cocktail,
   index,
@@ -103,7 +96,7 @@ export function CocktailCard({
                 fill
                 sizes="(min-width: 1024px) 22vw, (min-width: 640px) 40vw, 80vw"
                 priority={priority}
-                className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.035]"
+                className="object-contain transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.02]"
               />
             ) : (
               <div className="flex h-full items-center justify-center border border-dashed border-ink/25 text-[2.2cqw] tracking-[0.2em] text-ink-soft">
@@ -111,19 +104,17 @@ export function CocktailCard({
               </div>
             )}
           </div>
-          <p className="absolute top-0 left-[calc(100%+3.4cqw)] font-wide text-[2cqw] leading-none font-semibold tracking-[0.07em] whitespace-nowrap text-ink [writing-mode:vertical-rl]">
-            {formatRecipe(cocktail)}
+          <p className="absolute top-[2cqw] left-[calc(100%+3.4cqw)] font-wide text-[2cqw] leading-none font-semibold tracking-[0.12em] whitespace-nowrap text-ink-soft [writing-mode:vertical-rl]">
+            {`Nº ${number} · ${cocktail.category.toUpperCase()}`}
           </p>
         </div>
 
         <footer className="mt-auto flex w-[62cqw] items-end justify-between gap-[3cqw] pb-[7cqw]">
-          <ol className="flex flex-col gap-[0.5cqw] text-[2.15cqw] leading-[1.38] text-ink">
-            {cocktail.method.map((step, stepIndex) => (
+          <ol className="flex max-w-[34cqw] flex-col gap-[0.5cqw] text-[2.15cqw] leading-[1.38] text-ink">
+            {cocktail.method.slice(0, 3).map((step, stepIndex) => (
               <li key={step} className="flex gap-[1cqw]">
-                <span aria-hidden className="tabular-nums">
-                  {stepIndex + 1}.
-                </span>
-                <span className="max-w-[34cqw]">{step}</span>
+                <span aria-hidden className="tabular-nums">{stepIndex + 1}.</span>
+                <span>{step}</span>
               </li>
             ))}
           </ol>

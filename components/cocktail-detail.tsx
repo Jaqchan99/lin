@@ -97,9 +97,9 @@ export function CocktailDetail({
         </Link>
       )}
 
-      <div className="mt-8 grid gap-12 sm:mt-12 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-6">
-          <div className="lg:sticky lg:top-24">
+      <div className="mt-8 grid gap-12 sm:mt-12 md:grid-cols-12 md:items-start md:gap-10">
+        <div className="md:col-span-6">
+          <div className="md:sticky md:top-24">
             <div className="relative aspect-[4/5] w-full overflow-hidden bg-mist">
               {cocktail.artwork ? (
                 <Image
@@ -123,7 +123,7 @@ export function CocktailDetail({
           </div>
         </div>
 
-        <div className="lg:col-span-5 lg:col-start-8">
+        <div className="md:col-span-6 lg:col-span-5 lg:col-start-8">
           <header className="flex flex-col gap-6 pb-10">
             <p className="text-[11px] tracking-[0.2em] text-ink-soft uppercase">
               {`Cocktail Archive — Nº ${number} · ${category.en}`}

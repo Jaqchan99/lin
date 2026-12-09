@@ -3,6 +3,12 @@ export type Ingredient = {
   name: string
 }
 
+/**
+ * Ingredient input stays intentionally free-form. `measure` may be an empty
+ * string when a recipe does not use a quantity or the creator prefers to
+ * describe the component entirely in `name`.
+ */
+
 export type FlavorAxis = {
   label: string
   /** 1 (low) to 5 (high) */
@@ -10,6 +16,34 @@ export type FlavorAxis = {
 }
 
 export type CocktailStatus = 'draft' | 'published'
+
+export type PublicationStatus = CocktailStatus
+
+export type ArtworkKind = 'original_photo' | 'watercolor'
+
+export type CocktailArtwork = {
+  id: string
+  cocktailId: string
+  kind: ArtworkKind
+  storagePath: string
+  altText: string | null
+  mimeType: string
+  byteSize: number | null
+  width: number | null
+  height: number | null
+  createdAt: string
+  updatedAt: string
+}
+
+export type CocktailPublication = {
+  id: string
+  cocktailId: string
+  status: PublicationStatus
+  publishedAt: string | null
+  unpublishedAt: string | null
+  createdAt: string
+  updatedAt: string
+}
 
 export type TitleVariant = 'bold' | 'light' | 'serif' | 'geometric'
 
@@ -56,9 +90,9 @@ export type Cocktail = {
   taste: string
   inspiration: string
   story: string
-  /** Original reference photo. Studio-only; never rendered publicly. */
+  /** Original reference photo; it may be public alongside the watercolor. */
   originalPhoto: string
-  /** Watercolor illustration. Path under /public or a data URL. */
+  /** Watercolor illustration. Transitional URL/path projection for the UI. */
   artwork: string
   artworkAlt: string
   featured: boolean
@@ -66,6 +100,12 @@ export type Cocktail = {
   /** While true, taste / inspiration / story are marked as placeholder copy in the UI. */
   isPlaceholder: boolean
   updatedAt: string
+}
+
+/** Aggregate returned by the repository/service boundary. */
+export type CocktailRecord = Cocktail & {
+  artworks: CocktailArtwork[]
+  publication: CocktailPublication
 }
 
 export function createFlavor(values: readonly number[]): FlavorAxis[] {
@@ -128,6 +168,6 @@ export function getPublishIssues(cocktail: Cocktail) {
   if (!isValidSlug(cocktail.slug)) issues.push('網址代稱')
   if (!cocktail.intro.trim()) issues.push('簡短描述')
   if (!cocktail.ingredients.some((item) => item.name.trim())) issues.push('配方')
-  if (!cocktail.artwork) issues.push('水彩插畫')
+  if (!cocktail.artwork && !cocktail.originalPhoto) issues.push('封面圖片（可先使用原始照片）')
   return issues
 }

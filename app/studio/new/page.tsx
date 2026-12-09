@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import { CocktailEditor } from '@/components/studio/cocktail-editor'
+import { NewCocktailStart } from '@/components/studio/new-cocktail-start'
 
 export const metadata: Metadata = { title: '新增雞尾酒' }
 
 export default function NewCocktailPage() {
-  return <CocktailEditor />
+  return <NewCocktailStart />
 }

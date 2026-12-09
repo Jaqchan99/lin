@@ -1,14 +1,7 @@
-import { PlaceholderNote } from '@/components/placeholder-note'
 import { SectionHeading } from '@/components/section-heading'
+import type { SiteProfile } from '@/lib/services/site-profile-service'
 
-const facts = [
-  { label: '身份', value: '調酒師 / Mixologist' },
-  { label: '專注', value: '經典雞尾酒、水彩手繪酒款檔案' },
-  { label: '經歷', value: '待 LIN 補充' },
-  { label: '合作與聯絡', value: 'hello@example.com（佔位）' },
-]
-
-export function AboutSection() {
+export function AboutSection({ profile }: { profile: SiteProfile }) {
   return (
     <section
       id="about"
@@ -20,16 +13,20 @@ export function AboutSection() {
       <div className="mt-12 grid gap-12 sm:mt-16 lg:grid-cols-12 lg:gap-10">
         <div className="flex flex-col gap-8 lg:col-span-7">
           <p className="text-2xl leading-[1.6] font-light sm:text-3xl sm:leading-[1.55]">
-            一杯好酒，是味道、溫度與顏色的總和。我用調酒記錄這些細節，也用水彩把它們留下來。
+            {profile.headline}
           </p>
           <p className="max-w-[34rem] text-sm leading-[1.9] text-ink-soft">
-            這份檔案收錄我調製與繪製的雞尾酒：每一款都有一張插畫、一行配方，以及背後的風味筆記。
+            {profile.about}
           </p>
-          <PlaceholderNote>個人簡介為佔位內容 · 待 LIN 補充</PlaceholderNote>
         </div>
 
         <dl className="lg:col-span-4 lg:col-start-9">
-          {facts.map((fact) => (
+          {[
+            { label: '身份', value: profile.role },
+            { label: '專注', value: profile.focus },
+            { label: '經歷', value: profile.experience },
+            { label: '合作與聯絡', value: profile.email },
+          ].filter((fact) => fact.value).map((fact) => (
             <div
               key={fact.label}
               className="grid grid-cols-[6rem_1fr] gap-4 border-t border-rule py-4 text-sm first:border-t-0 first:pt-0 sm:grid-cols-[7rem_1fr]"

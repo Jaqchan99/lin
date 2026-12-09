@@ -47,6 +47,10 @@
 
 :root {
   color-scheme: light;
+  --font-archivo: Arial, sans-serif;
+  --font-cormorant: Georgia, serif;
+  --font-jost: Arial, sans-serif;
+  --font-noto-tc: 'Microsoft JhengHei', 'PingFang TC', sans-serif;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);

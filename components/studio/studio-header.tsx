@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { signOutStudio } from '@/lib/services/auth-service'
 
 export function StudioHeader() {
   return (
@@ -26,6 +27,8 @@ export function StudioHeader() {
                 作品管理
               </Link>
             </li>
+            <li><form action={signOutStudio}><button type="submit" className="underline-offset-4 hover:underline">登出</button></form></li>
+            <li><Link href="/studio/profile" className="underline-offset-4 hover:underline">主页资料</Link></li>
             <li>
               <Link
                 href="/"

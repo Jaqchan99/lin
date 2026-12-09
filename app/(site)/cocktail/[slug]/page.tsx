@@ -1,23 +1,19 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { CocktailDetailView } from '@/components/cocktail-detail-view'
-import { findBySlug, getPublished } from '@/lib/cocktails'
-import { seedCocktails } from '@/lib/mock-data'
+import { listPublishedCocktails } from '@/lib/repositories/cocktail-repository'
+import { findBySlug } from '@/lib/cocktails'
 
 type PageProps = {
   params: Promise<{ slug: string }>
-}
-
-const seedPublished = getPublished(seedCocktails)
-
-export function generateStaticParams() {
-  return seedPublished.map((cocktail) => ({ slug: cocktail.slug }))
 }
 
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params
-  const cocktail = findBySlug(seedPublished, slug)
+  const cocktails = await listPublishedCocktails()
+  const cocktail = findBySlug(cocktails, slug)
   if (!cocktail) return { title: '雞尾酒' }
 
   return {
@@ -27,11 +23,10 @@ export async function generateMetadata({
   }
 }
 
-/**
- * Entries created in the Studio live in the browser, so unknown slugs are
- * resolved on the client instead of calling notFound() on the server.
- */
 export default async function CocktailPage({ params }: PageProps) {
   const { slug } = await params
-  return <CocktailDetailView slug={slug} />
+  const cocktails = await listPublishedCocktails()
+  const cocktail = findBySlug(cocktails, slug)
+  if (!cocktail) return notFound()
+  return <CocktailDetailView cocktail={cocktail} published={cocktails} />
 }

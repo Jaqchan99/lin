@@ -3,10 +3,10 @@
 import Link from 'next/link'
 import { CocktailCard } from '@/components/cocktail-card'
 import { SectionHeading } from '@/components/section-heading'
-import { useCocktails } from '@/hooks/use-cocktails'
+import type { Cocktail } from '@/lib/cocktails'
 
-export function FeaturedCocktails() {
-  const { published } = useCocktails()
+export function FeaturedCocktails({ cocktails }: { cocktails: Cocktail[] }) {
+  const published = cocktails
   const featured = published.filter((cocktail) => cocktail.featured).slice(0, 3)
 
   if (featured.length === 0) return null

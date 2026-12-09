@@ -1,13 +1,15 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Cocktail } from '@/lib/cocktails'
+import type { SiteProfile } from '@/lib/services/site-profile-service'
 
 type HomeHeroProps = {
   cocktail?: Cocktail
   index: number
+  profile: SiteProfile
 }
 
-export function HomeHero({ cocktail, index }: HomeHeroProps) {
+export function HomeHero({ cocktail, index, profile }: HomeHeroProps) {
   return (
     <section
       aria-labelledby="hero-title"
@@ -16,24 +18,24 @@ export function HomeHero({ cocktail, index }: HomeHeroProps) {
       <div className="grid gap-14 lg:grid-cols-12 lg:items-end lg:gap-10">
         <div className="flex flex-col gap-10 lg:col-span-7 lg:gap-14">
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] tracking-[0.2em] uppercase">
-            <span>Bartender / Mixologist</span>
+            <span>{profile.role}</span>
             <span aria-hidden className="h-px w-8 bg-ink" />
             <span className="tracking-[0.2em] text-ink-soft">調酒師</span>
           </p>
 
           <h1
             id="hero-title"
-            className="font-wide text-[clamp(5.5rem,17vw,15rem)] leading-[0.82] font-extrabold tracking-[-0.04em]"
+            className="font-serif text-[clamp(4.5rem,12vw,10rem)] leading-[0.82] font-medium tracking-[0.02em]"
           >
-            LIN
+            {profile.display_name}
           </h1>
 
           <div className="flex max-w-[34rem] flex-col gap-6">
             <p className="text-xl leading-relaxed font-light sm:text-2xl">
-              我是 LIN，一位調酒師。把每一杯酒的顏色、杯型與裝飾，畫成一張水彩，再寫下它的配方。
+              {profile.intro}
             </p>
             <p className="text-sm leading-[1.9] text-ink-soft">
-              這裡是我的個人作品集，也是一份持續增添的雞尾酒檔案。
+              {profile.about}
             </p>
           </div>
 

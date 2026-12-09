@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { CocktailCard } from '@/components/cocktail-card'
@@ -22,7 +23,6 @@ import {
   StatusTag,
   textAction,
 } from '@/components/studio/ui'
-import { useCocktails, useHydrated } from '@/hooks/use-cocktails'
 import {
   categories,
   findById,
@@ -44,15 +44,10 @@ import {
   type CocktailFormValues,
   type FormErrors,
 } from '@/lib/cocktail-form'
+import { saveCocktail } from '@/lib/services/cocktail-service'
 
-export function CocktailEditor({ id }: { id?: string }) {
-  const hydrated = useHydrated()
-  const { all } = useCocktails()
-
-  if (!hydrated) {
-    return <p className="py-32 text-center text-sm text-ink-soft">載入中…</p>
-  }
-
+export function CocktailEditor({ id, cocktails }: { id?: string; cocktails: Cocktail[] }) {
+  const all = cocktails
   const existing = id ? findById(all, id) : undefined
 
   if (id && !existing) {
@@ -69,13 +64,14 @@ export function CocktailEditor({ id }: { id?: string }) {
     )
   }
 
-  return <EditorForm key={id ?? 'new'} initial={existing} />
+  return <EditorForm key={id ?? 'new'} initial={existing} all={all} />
 }
 
 type Notice = { tone: 'ok' | 'error'; content: React.ReactNode }
 
-function EditorForm({ initial }: { initial?: Cocktail }) {
-  const { all, published, actions } = useCocktails()
+function EditorForm({ initial, all }: { initial?: Cocktail; all: Cocktail[] }) {
+  const router = useRouter()
+  const published = all.filter((item) => item.status === 'published')
   const [cocktailId] = useState(() => initial?.id ?? createId())
   const [saved, setSaved] = useState<Cocktail | undefined>(initial)
   const [values, setValues] = useState<CocktailFormValues>(() =>
@@ -115,7 +111,7 @@ function EditorForm({ initial }: { initial?: Cocktail }) {
     patch(slugTouched ? { name } : { name, slug: slugify(name) })
   }
 
-  function submit(nextStatus: CocktailStatus) {
+  async function submit(nextStatus: CocktailStatus) {
     const found = validateForm(values, {
       intent: nextStatus === 'published' ? 'publish' : 'draft',
       currentId: cocktailId,
@@ -138,14 +134,15 @@ function EditorForm({ initial }: { initial?: Cocktail }) {
     }
 
     const cocktail = formToCocktail(values, { id: cocktailId, status: nextStatus, base: saved })
-    const result = actions.upsert(cocktail)
-
-    if (!result.ok) {
-      setNotice({ tone: 'error', content: result.error })
+    try {
+      await saveCocktail(cocktail)
+    } catch (error) {
+      setNotice({ tone: 'error', content: error instanceof Error ? error.message : '儲存失敗。' })
       return
     }
 
-    if (!saved) window.history.replaceState(null, '', `/studio/${cocktailId}`)
+    if (!saved) router.replace(`/studio/${cocktailId}`)
+    router.refresh()
     setSaved(cocktail)
     setBaseline(serializeForm(values))
     setErrors({})
@@ -273,9 +270,10 @@ function EditorForm({ initial }: { initial?: Cocktail }) {
               id="section-images"
               number="02"
               title="圖片"
-              description="上傳的圖片會縮小後存在瀏覽器中。"
+              description="原始照片會保存到 Supabase；可直接作為封面，也可以選擇生成水彩插畫。"
             >
               <ImageFields
+                cocktailId={cocktailId}
                 originalPhoto={values.originalPhoto}
                 artwork={values.artwork}
                 artworkAlt={values.artworkAlt}

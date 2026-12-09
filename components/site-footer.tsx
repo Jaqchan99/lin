@@ -1,21 +1,21 @@
 import Link from 'next/link'
+import type { SiteProfile } from '@/lib/services/site-profile-service'
 
-const contacts = [
-  { label: 'Email', href: 'mailto:hello@example.com' },
-  { label: 'Instagram', href: 'https://www.instagram.com/' },
-  { label: 'WeChat', href: '#' },
-]
-
-export function SiteFooter() {
+export function SiteFooter({ profile }: { profile: SiteProfile }) {
+  const contacts = [
+    ...(profile.email ? [{ label:'Email', href:`mailto:${profile.email}` }] : []),
+    ...(profile.instagram_url ? [{ label:'Instagram', href:profile.instagram_url }] : []),
+    ...(profile.wechat ? [{ label:`WeChat: ${profile.wechat}`, href:'' }] : []),
+  ]
   return (
     <footer className="border-t border-ink">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-10 px-5 py-10 sm:px-10 lg:flex-row lg:items-end lg:justify-between lg:px-16">
         <div className="flex flex-col gap-3">
           <p className="font-wide text-3xl font-extrabold tracking-[0.01em]">
-            LIN
+            {profile.display_name}
           </p>
           <p className="text-xs tracking-[0.12em] text-ink-soft">
-            Bartender / Mixologist
+            {profile.role}
           </p>
         </div>
 
@@ -47,17 +47,12 @@ export function SiteFooter() {
           </nav>
           <div>
             <p className="mb-2 text-[11px] tracking-[0.14em] text-ink-soft">
-              聯絡（佔位連結）
+              聯絡
             </p>
             <ul className="flex flex-col gap-2 text-sm">
               {contacts.map((contact) => (
                 <li key={contact.label}>
-                  <a
-                    href={contact.href}
-                    className="hover:underline underline-offset-4"
-                  >
-                    {contact.label}
-                  </a>
+                  {contact.href ? <a href={contact.href} className="hover:underline underline-offset-4">{contact.label}</a> : contact.label}
                 </li>
               ))}
             </ul>

@@ -153,7 +153,8 @@ export function formToPreview(
     ...cocktail,
     name: cocktail.name || '未命名',
     slug: cocktail.slug || 'untitled',
-    artworkAlt: cocktail.artworkAlt || '尚未加入水彩插畫',
+    artwork: cocktail.artwork || cocktail.originalPhoto,
+    artworkAlt: cocktail.artworkAlt || (cocktail.originalPhoto ? cocktail.name || '雞尾酒原始照片' : '尚未加入水彩插畫'),
   }
 }
 
@@ -185,7 +186,7 @@ export function validateForm(
     if (!values.ingredients.some((item) => item.name.trim())) {
       errors.ingredients = '發佈前至少需要一項材料。'
     }
-    if (!values.artwork) errors.artwork = '發佈前請上傳或選擇一張水彩插畫。'
+    if (!values.artwork && !values.originalPhoto) errors.artwork = '發佈前請上傳一張封面圖片，可直接使用原始照片。'
   }
 
   return errors

@@ -2,10 +2,10 @@
 
 import Link from 'next/link'
 import { CocktailCard } from '@/components/cocktail-card'
-import { useCocktails } from '@/hooks/use-cocktails'
+import type { Cocktail } from '@/lib/cocktails'
 
-export function CollectionView() {
-  const { published } = useCocktails()
+export function CollectionView({ cocktails }: { cocktails: Cocktail[] }) {
+  const published = cocktails
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-5 pt-10 pb-24 sm:px-10 sm:pt-16 sm:pb-32 lg:px-16 lg:pt-20">

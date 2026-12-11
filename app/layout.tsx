@@ -9,19 +9,9 @@ export const metadata: Metadata = {
   },
   description:
     'LIN 的個人作品集：一位調酒師與 Mixologist 的水彩雞尾酒檔案，收錄配方、風味與創作筆記。',
-    generator: 'LIN Cocktail Archive',
+  generator: 'LIN Cocktail Archive',
   icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      { url: '/icon.svg', type: 'image/svg+xml' },
-    ],
+    icon: '/icon.svg',
     apple: '/apple-icon.png',
   },
 }

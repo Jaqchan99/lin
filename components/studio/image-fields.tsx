@@ -46,8 +46,9 @@ export function ImageFields({ cocktailId, originalPhoto, artwork, artworkAlt, ar
   async function generateWatercolor() {
     setGenerating(true); setError('')
     try {
-      const url = await generateWatercolorForCocktail(cocktailId)
-      onChange({ artwork: url, artworkAlt: '雞尾酒水彩插畫' })
+      const result = await generateWatercolorForCocktail(cocktailId)
+      if (!result.success) throw new Error(result.error)
+      onChange({ artwork: result.url, artworkAlt: '雞尾酒水彩插畫' })
     } catch (cause) { setError(cause instanceof Error ? cause.message : '水彩生成失敗。') }
     finally { setGenerating(false) }
   }

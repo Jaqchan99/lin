@@ -58,7 +58,7 @@ export default function LoginPage() {
           <input required type="password" value={password} onChange={(event) => setPassword(event.target.value)} className="h-11 border border-rule px-3" autoComplete="current-password" />
         </label>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <button disabled={busy} className="h-11 bg-ink px-5 text-sm tracking-[0.1em] text-white disabled:opacity-50">
+        <button disabled={busy} className="motion-button h-11 bg-ink px-5 text-sm tracking-[0.1em] text-white disabled:opacity-50">
           {busy ? '登入中…' : '登入'}
         </button>
       </form>

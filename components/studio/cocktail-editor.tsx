@@ -35,7 +35,6 @@ import {
 } from '@/lib/cocktails'
 import {
   cocktailToForm,
-  createId,
   emptyForm,
   formToCocktail,
   formToPreview,
@@ -64,15 +63,16 @@ export function CocktailEditor({ id, cocktails }: { id?: string; cocktails: Cock
     )
   }
 
-  return <EditorForm key={id ?? 'new'} initial={existing} all={all} />
+  return <EditorForm key={id ?? 'new'} id={id} initial={existing} all={all} />
 }
 
 type Notice = { tone: 'ok' | 'error'; content: React.ReactNode }
 
-function EditorForm({ initial, all }: { initial?: Cocktail; all: Cocktail[] }) {
+function EditorForm({ id, initial, all }: { id?: string; initial?: Cocktail; all: Cocktail[] }) {
   const router = useRouter()
   const published = all.filter((item) => item.status === 'published')
-  const [cocktailId] = useState(() => initial?.id ?? createId())
+  // The route id is generated on the server and keeps SSR and hydration in sync.
+  const [cocktailId] = useState(() => initial?.id ?? id ?? 'preview')
   const [saved, setSaved] = useState<Cocktail | undefined>(initial)
   const [values, setValues] = useState<CocktailFormValues>(() =>
     initial ? cocktailToForm(initial) : emptyForm(),

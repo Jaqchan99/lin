@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { statusLabels, type CocktailStatus } from '@/lib/cocktails'
 
 export const buttonBase =
-  'inline-flex h-11 shrink-0 items-center justify-center gap-2 px-6 text-sm tracking-[0.12em] whitespace-nowrap transition-colors outline-offset-4 focus-visible:outline-2 focus-visible:outline-ink disabled:pointer-events-none disabled:opacity-40'
+  'motion-button inline-flex h-11 shrink-0 items-center justify-center gap-2 px-6 text-sm tracking-[0.12em] whitespace-nowrap transition-colors outline-offset-4 focus-visible:outline-2 focus-visible:outline-ink disabled:pointer-events-none disabled:opacity-40'
 export const buttonPrimary = cn(buttonBase, 'bg-ink text-white hover:bg-ink/85')
 export const buttonOutline = cn(
   buttonBase,

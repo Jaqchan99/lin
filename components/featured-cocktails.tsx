@@ -42,7 +42,7 @@ export function FeaturedCocktails({ cocktails }: { cocktails: Cocktail[] }) {
       <div className="mt-16 flex justify-center sm:mt-20">
         <Link
           href="/collection"
-          className="group inline-flex h-12 items-center gap-3 border border-ink px-7 text-sm tracking-[0.12em] transition-colors outline-offset-4 hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-ink"
+          className="motion-button group inline-flex h-12 items-center gap-3 border border-ink px-7 text-sm tracking-[0.12em] transition-colors outline-offset-4 hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-ink"
         >
           {`查看全部 ${String(published.length).padStart(2, '0')} 款作品`}
           <span

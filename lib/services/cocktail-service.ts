@@ -224,42 +224,102 @@ export async function removeOriginalPhoto(cocktailId: string) {
   revalidatePath('/studio')
 }
 
-export async function generateWatercolorForCocktail(cocktailId: string) {
-  const supabase = await requireOwner()
-  const { data: cocktail, error: cocktailError } = await supabase.from('cocktails').select('name').eq('id', cocktailId).single()
-  if (cocktailError) throw new Error(cocktailError.message)
-  const { data: original, error: originalError } = await supabase.from('cocktail_artworks').select('storage_path,mime_type').eq('cocktail_id', cocktailId).eq('kind', 'original_photo').single()
-  if (originalError || !original) throw new Error('請先上傳原始照片。')
-  const source = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/cocktail-images/${original.storage_path}`
-  const sourceResponse = await fetch(source)
-  if (!sourceResponse.ok) throw new Error('無法讀取原始照片。')
-  const sourceBytes = await sourceResponse.arrayBuffer()
-  const baseUrl = process.env.ALIYUN_API_BASE_URL || 'https://ws-ta4ta54uzedqm0n4.cn-beijing.maas.aliyuncs.com/compatible-mode/v1'
-  const apiKey = process.env.ALIYUN_API_KEY
-  const model = process.env.ALIYUN_IMAGE_MODEL
-  if (!apiKey || !model) throw new Error('尚未設定水彩生成服務，請配置 ALIYUN_API_KEY 與 ALIYUN_IMAGE_MODEL。')
-  const form = new FormData()
-  form.append('model', model)
-  form.append('prompt', `${watercolorImageEditPrompt}\nCocktail name for visual reference: ${cocktail.name}`)
-  form.append('image', new Blob([sourceBytes], { type: original.mime_type || 'image/jpeg' }), 'original.jpg')
-  const response = await fetch(`${baseUrl.replace(/\/$/, '')}/images/edits`, { method: 'POST', headers: { authorization: `Bearer ${apiKey}` }, body: form })
-  if (!response.ok) throw new Error(`水彩生成服務失敗（${response.status}）。`)
-  const payload = await response.json() as { data?: Array<{ b64_json?: string; url?: string }> }
-  const item = payload.data?.[0]
-  let imageBytes: ArrayBuffer
-  let mimeType = 'image/png'
-  if (item?.b64_json) imageBytes = Uint8Array.from(Buffer.from(item.b64_json, 'base64')).buffer
-  else if (item?.url) { const result = await fetch(item.url); if (!result.ok) throw new Error('無法下載生成的水彩圖片。'); mimeType = result.headers.get('content-type') || mimeType; imageBytes = await result.arrayBuffer() }
-  else throw new Error('水彩生成服務沒有返回圖片。')
-  const storagePath = `${cocktailId}/watercolor/${Date.now()}.png`
-  const { error: uploadError } = await supabase.storage.from('cocktail-images').upload(storagePath, imageBytes, { contentType: mimeType, upsert: false })
-  if (uploadError) throw new Error(uploadError.message)
-  const { data: previous } = await supabase.from('cocktail_artworks').select('storage_path').eq('cocktail_id', cocktailId).eq('kind', 'watercolor').maybeSingle()
-  const { error: recordError } = await supabase.from('cocktail_artworks').upsert({ cocktail_id: cocktailId, kind: 'watercolor', storage_path: storagePath, alt_text: `${cocktail.name} 的水彩插畫`, mime_type: mimeType, byte_size: imageBytes.byteLength }, { onConflict: 'cocktail_id,kind' })
-  if (recordError) { await supabase.storage.from('cocktail-images').remove([storagePath]); throw new Error(recordError.message) }
-  if (previous?.storage_path) await supabase.storage.from('cocktail-images').remove([previous.storage_path])
-  revalidatePath('/studio')
-  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/cocktail-images/${storagePath}`
+export type WatercolorGenerationActionResult =
+  | { success: true; url: string }
+  | { success: false; error: string }
+
+export async function generateWatercolorForCocktail(cocktailId: string): Promise<WatercolorGenerationActionResult> {
+  try {
+    const supabase = await requireOwner()
+    const { data: cocktail, error: cocktailError } = await supabase.from('cocktails').select('name').eq('id', cocktailId).single()
+    if (cocktailError) throw new Error(cocktailError.message)
+    const { data: original, error: originalError } = await supabase.from('cocktail_artworks').select('storage_path,mime_type').eq('cocktail_id', cocktailId).eq('kind', 'original_photo').single()
+    if (originalError || !original) throw new Error('請先上傳原始照片。')
+    const { data: originalFile, error: downloadError } = await supabase.storage.from('cocktail-images').download(original.storage_path)
+    if (downloadError || !originalFile) throw new Error(`讀取 Supabase 原圖失敗：${downloadError?.message || '找不到圖片檔案'}`)
+    const originalBytes = Buffer.from(await originalFile.arrayBuffer())
+    const inputImage = `data:${original.mime_type || originalFile.type || 'image/jpeg'};base64,${originalBytes.toString('base64')}`
+    const endpoint = process.env.ALIYUN_IMAGE_API_URL || 'https://cn-beijing.maas.qianwenaiapi.com/api/v1/services/aigc/multimodal-generation/generation'
+    const apiKey = process.env.ALIYUN_API_KEY
+    const model = process.env.ALIYUN_IMAGE_MODEL
+    if (!apiKey || !model) throw new Error('尚未設定水彩生成服務，請配置 ALIYUN_API_KEY 與 ALIYUN_IMAGE_MODEL。')
+
+    let response: Response
+    try {
+      response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          input: {
+            messages: [{
+              role: 'user',
+              content: [
+                { image: inputImage },
+                { text: `${watercolorImageEditPrompt}\nCocktail name for visual reference: ${cocktail.name}` },
+              ],
+            }],
+          },
+          parameters: {
+            prompt_extend: true,
+            size: '1024*1280',
+            n: 1,
+            response_format: 'b64_json',
+            watermark: false,
+          },
+        }),
+        signal: AbortSignal.timeout(600_000),
+      })
+    } catch (cause) {
+      const detail = cause instanceof Error ? cause.message : String(cause)
+      const code = cause instanceof Error && 'cause' in cause && cause.cause instanceof Error ? cause.cause.message : ''
+      throw new Error(`連接阿里雲圖像接口失敗：${detail}${code ? ` (${code})` : ''}`)
+    }
+    if (!response.ok) {
+      const details = await response.text()
+      let message = details
+      try {
+        const errorPayload = JSON.parse(details) as { error?: { message?: string }; message?: string }
+        message = errorPayload.error?.message || errorPayload.message || details
+      } catch { /* Keep the provider's plain-text response. */ }
+      const requestId = response.headers.get('x-request-id')
+      console.error('[watercolor] Alibaba image API error', { status: response.status, requestId, message: message.slice(0, 500) })
+      throw new Error(`阿里雲圖片服務返回 ${response.status}：${message.slice(0, 400) || response.statusText}`)
+    }
+    const payload = await response.json() as {
+      output?: { choices?: Array<{ message?: { content?: Array<{ image?: string }> } }> }
+      request_id?: string
+      code?: string
+      message?: string
+    }
+    if (payload.code) throw new Error(`阿里雲生成失敗（${payload.code}）：${payload.message || '未提供錯誤詳情'}`)
+    const imageValue = payload.output?.choices?.[0]?.message?.content?.find((part) => part.image)?.image
+    if (!imageValue) throw new Error(`阿里雲沒有返回圖片${payload.request_id ? `（request_id: ${payload.request_id}）` : ''}。`)
+    let imageBytes: Buffer
+    const mimeType = 'image/png'
+    if (imageValue.startsWith('data:')) {
+      const base64 = imageValue.slice(imageValue.indexOf(',') + 1)
+      imageBytes = Buffer.from(base64, 'base64')
+    } else {
+      const generatedImage = await fetch(imageValue, { signal: AbortSignal.timeout(120_000) })
+      if (!generatedImage.ok) throw new Error(`無法下載生成結果（${generatedImage.status}）。`)
+      imageBytes = Buffer.from(await generatedImage.arrayBuffer())
+    }
+
+    const storagePath = `${cocktailId}/watercolor/${Date.now()}.png`
+    const { error: uploadError } = await supabase.storage.from('cocktail-images').upload(storagePath, imageBytes, { contentType: mimeType, upsert: false })
+    if (uploadError) throw new Error(uploadError.message)
+    const { data: previous } = await supabase.from('cocktail_artworks').select('storage_path').eq('cocktail_id', cocktailId).eq('kind', 'watercolor').maybeSingle()
+    const { error: recordError } = await supabase.from('cocktail_artworks').upsert({ cocktail_id: cocktailId, kind: 'watercolor', storage_path: storagePath, alt_text: `${cocktail.name} 的水彩插畫`, mime_type: mimeType, byte_size: imageBytes.byteLength }, { onConflict: 'cocktail_id,kind' })
+    if (recordError) { await supabase.storage.from('cocktail-images').remove([storagePath]); throw new Error(recordError.message) }
+    if (previous?.storage_path) await supabase.storage.from('cocktail-images').remove([previous.storage_path])
+    revalidatePath('/studio')
+    return { success: true, url: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/cocktail-images/${storagePath}` }
+  } catch (cause) {
+    const message = cause instanceof Error ? cause.message : '水彩生成失敗，請稍後再試。'
+    console.error('[watercolor] Generation failed:', message)
+    return { success: false, error: message }
+  }
 }
 
 export async function createBlankCocktailDraft() {

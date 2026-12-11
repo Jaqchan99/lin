@@ -13,7 +13,8 @@ export function HomeHero({ cocktail, index, profile }: HomeHeroProps) {
   return (
     <section
       aria-labelledby="hero-title"
-      className="mx-auto w-full max-w-[1440px] px-5 pt-10 pb-20 sm:px-10 sm:pt-16 sm:pb-28 lg:px-16 lg:pt-20 lg:pb-32"
+      data-home-hero-stage
+      className="mx-auto w-full max-w-[1440px] px-5 pt-10 pb-20 sm:px-10 sm:pt-16 sm:pb-28 lg:min-h-[150vh] lg:px-16 lg:pt-20 lg:pb-32"
     >
       <div className="grid gap-14 lg:grid-cols-12 lg:items-end lg:gap-10">
         <div className="flex flex-col gap-10 lg:col-span-7 lg:gap-14">
@@ -42,7 +43,7 @@ export function HomeHero({ cocktail, index, profile }: HomeHeroProps) {
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
             <Link
               href="/collection"
-              className="group inline-flex h-12 items-center gap-3 bg-ink px-7 text-sm tracking-[0.12em] text-white transition-colors outline-offset-4 hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-ink"
+              className="motion-button group inline-flex h-12 items-center gap-3 bg-ink px-7 text-sm tracking-[0.12em] text-white transition-colors outline-offset-4 hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-ink"
             >
               瀏覽作品集
               <span
@@ -62,20 +63,22 @@ export function HomeHero({ cocktail, index, profile }: HomeHeroProps) {
         </div>
 
         {cocktail && (
-        <figure className="lg:col-span-5">
+        <figure className="lg:sticky lg:top-[16vh] lg:col-span-5 lg:self-start">
           <Link
             href={`/cocktail/${cocktail.slug}`}
             className="group block outline-offset-8 focus-visible:outline-2 focus-visible:outline-ink"
           >
             <div className="relative aspect-[4/5] w-full overflow-hidden bg-mist">
-              <Image
-                src={cocktail.artwork}
-                alt={cocktail.artworkAlt}
-                fill
-                priority
-                sizes="(min-width: 1024px) 40vw, 100vw"
-                className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]"
-              />
+              <div className="absolute -inset-y-12 inset-x-0 will-change-transform" data-home-hero-parallax>
+                <Image
+                  src={cocktail.artwork}
+                  alt={cocktail.artworkAlt}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
             </div>
             <figcaption className="mt-4 flex items-baseline justify-between gap-4 text-[11px] tracking-[0.16em] uppercase">
               <span className="font-wide font-bold tracking-[0.04em]">

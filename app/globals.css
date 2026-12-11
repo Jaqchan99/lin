@@ -208,3 +208,24 @@
       0 34px 48px -16px rgb(0 0 0 / 0.24);
   }
 }
+
+/* Small, slow control feedback: restrained hover lift and press response. */
+@media (prefers-reduced-motion: no-preference) {
+  button:not([data-motion="off"]),
+  .motion-button {
+    transition-property: transform, color, background-color, border-color;
+    transition-duration: 420ms;
+    transition-timing-function: cubic-bezier(0.22, 0.72, 0.2, 1);
+  }
+
+  @media (hover: hover) {
+    button:not(:disabled):not([data-motion="off"]):hover,
+    .motion-button:hover { transform: scale(1.025); }
+  }
+
+  button:not(:disabled):not([data-motion="off"]):active,
+  .motion-button:active {
+    transform: scale(0.98);
+    transition-duration: 320ms;
+  }
+}

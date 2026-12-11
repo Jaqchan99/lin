@@ -96,7 +96,7 @@ export function CocktailCard({
                 fill
                 sizes="(min-width: 1024px) 22vw, (min-width: 640px) 40vw, 80vw"
                 priority={priority}
-                className="object-contain transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.02]"
+                className="object-contain"
               />
             ) : (
               <div className="flex h-full items-center justify-center border border-dashed border-ink/25 text-[2.2cqw] tracking-[0.2em] text-ink-soft">

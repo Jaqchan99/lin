@@ -48,8 +48,10 @@ export function emptyForm(): CocktailFormValues {
     slug: '',
     intro: '',
     category: 'gin',
-    ingredients: [{ key: createKey(), measure: '', name: '' }],
-    method: [{ key: createKey(), text: '' }],
+    // Initial keys are deterministic for SSR/hydration. Interactive additions
+    // can use createKey() because they happen after hydration.
+    ingredients: [{ key: 'ingredient-1', measure: '', name: '' }],
+    method: [{ key: 'method-1', text: '' }],
     flavor: [3, 3, 3, 3],
     taste: '',
     inspiration: '',
@@ -69,11 +71,11 @@ export function cocktailToForm(cocktail: Cocktail): CocktailFormValues {
     intro: cocktail.intro,
     category: cocktail.category,
     ingredients: cocktail.ingredients.length
-      ? cocktail.ingredients.map((item) => ({ key: createKey(), ...item }))
-      : [{ key: createKey(), measure: '', name: '' }],
+      ? cocktail.ingredients.map((item, index) => ({ key: `ingredient-${index + 1}`, ...item }))
+      : [{ key: 'ingredient-1', measure: '', name: '' }],
     method: cocktail.method.length
-      ? cocktail.method.map((text) => ({ key: createKey(), text }))
-      : [{ key: createKey(), text: '' }],
+      ? cocktail.method.map((text, index) => ({ key: `method-${index + 1}`, text }))
+      : [{ key: 'method-1', text: '' }],
     flavor: flavorLabels.map(
       (label) => cocktail.flavor.find((axis) => axis.label === label)?.value ?? 3,
     ),

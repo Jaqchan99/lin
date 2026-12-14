@@ -1,5 +1,5 @@
 import { AboutSection } from '@/components/about-section'
-import { FeaturedCocktails } from '@/components/featured-cocktails'
+import { HomeCocktailCarousel } from '@/components/home-cocktail-carousel'
 import { HomeHeroSection } from '@/components/home-hero-section'
 import { listPublishedCocktails } from '@/lib/repositories/cocktail-repository'
 import { getSiteProfile } from '@/lib/services/site-profile-service'
@@ -10,7 +10,7 @@ export default async function HomePage() {
   return (
     <>
       <HomeHeroSection cocktails={cocktails} profile={profile} />
-      <FeaturedCocktails cocktails={cocktails} />
+      <HomeCocktailCarousel cocktails={cocktails} />
       <AboutSection profile={profile} />
     </>
   )

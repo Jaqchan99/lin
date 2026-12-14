@@ -21,8 +21,8 @@
     .demo-head { display:flex; justify-content:space-between; align-items:end; gap:24px; padding:34px 8vw; }
     .demo-head h2 { font:clamp(30px,4vw,52px)/1.1 var(--serif); font-weight:400; margin:9px 0 0 }
     .demo-head p { max-width:380px; color:var(--muted); font-size:13px; line-height:1.8; margin:0 }
-    .parallax-stage { position:relative; min-height:150vh; overflow:clip; background:var(--paper); display:grid; grid-template-columns:1.1fr .9fr; align-items:center; padding:8vh 8vw; }
-    .parallax-art-wrap { position:sticky; top:16vh; height:68vh; display:grid; place-items:center; align-self:start; }
+    .parallax-stage { position:relative; min-height:100vh; overflow:clip; background:var(--paper); display:grid; grid-template-columns:1.1fr .9fr; align-items:center; padding:8vh 8vw; }
+    .parallax-art-wrap { position:relative; height:68vh; overflow:hidden; display:grid; place-items:center; }
     .parallax-art { width:min(100%,470px); aspect-ratio:4/5; object-fit:contain; will-change:transform; filter:drop-shadow(0 22px 26px #28251c12); }
     .parallax-copy { position:relative; z-index:1; padding:9vh 0 10vh 5vw; }
     .parallax-copy h3 { font:clamp(36px,5vw,66px)/1 var(--serif); font-weight:400; margin:0 0 22px; }
@@ -51,8 +51,8 @@
       .top { height:64px; padding:0 6vw }
       .demo-head { display:block; padding:28px 6vw }
       .demo-head p { margin-top:12px }
-      .parallax-stage { min-height:130vh; display:block; padding:7vh 6vw }
-      .parallax-art-wrap { top:12vh; height:48vh; }
+      .parallax-stage { min-height:105vh; display:block; padding:7vh 6vw }
+      .parallax-art-wrap { height:48vh; }
       .parallax-art { width:auto; max-width:80%; height:100% }
       .parallax-copy { padding:7vh 0 10vh }
       .sticky-stage { min-height:190vh; display:block; padding:7vh 6vw }
@@ -108,10 +108,10 @@
     let scheduled = false;
     function updateParallax() {
       const rect = section.getBoundingClientRect();
-      const maxScroll = Math.max(1, section.offsetHeight - window.innerHeight);
       const stageTop = window.scrollY + rect.top;
-      const progress = Math.max(0, Math.min(1, (window.scrollY - stageTop) / maxScroll));
-      art.style.transform = `translate3d(0, ${(0.5 - progress) * 76}px, 0)`;
+      const scrollRange = Math.max(1, section.offsetHeight + window.innerHeight * 0.25);
+      const progress = Math.max(0, Math.min(1, (window.scrollY - stageTop + window.innerHeight * 0.25) / scrollRange));
+      art.style.transform = `translate3d(0, ${(progress - 0.5) * 280}px, 0)`;
       scheduled = false;
     }
     window.addEventListener('scroll', () => {

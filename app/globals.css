@@ -220,7 +220,7 @@
 
   @media (hover: hover) {
     button:not(:disabled):not([data-motion="off"]):hover,
-    .motion-button:hover { transform: scale(1.025); }
+    .motion-button:hover { transform: scale(1.03); }
   }
 
   button:not(:disabled):not([data-motion="off"]):active,

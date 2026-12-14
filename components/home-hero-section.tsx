@@ -15,26 +15,36 @@ export function HomeHeroSection({ cocktails, profile }: { cocktails: Cocktail[];
 
   useEffect(() => {
     const artwork = document.querySelector<HTMLElement>('[data-home-hero-parallax]')
-    if (!artwork || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const stage = artwork?.closest<HTMLElement>('[data-home-hero-stage]')
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (!artwork || !stage) return
     let frame = 0
     const update = () => {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
-        const section = artwork.closest('[data-home-hero-stage]')
-        if (!section) return
-        const rect = section.getBoundingClientRect()
-        const progress = (window.innerHeight - rect.top) / (window.innerHeight + rect.height)
-        const offset = (progress - 0.5) * -76
+        if (reducedMotion.matches) {
+          artwork.style.transform = ''
+          return
+        }
+        const scrollRange = Math.max(1, stage.offsetHeight - window.innerHeight)
+        const stageTop = window.scrollY + stage.getBoundingClientRect().top
+        const progress = Math.max(0, Math.min(1, (window.scrollY - stageTop) / scrollRange))
+        const offset = (0.5 - progress) * 76
         artwork.style.transform = `translate3d(0, ${offset}px, 0)`
       })
     }
     update()
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
+    desktop.addEventListener('change', update)
+    reducedMotion.addEventListener('change', update)
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
+      desktop.removeEventListener('change', update)
+      reducedMotion.removeEventListener('change', update)
       artwork.style.transform = ''
     }
   }, [])

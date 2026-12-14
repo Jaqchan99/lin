@@ -44,7 +44,7 @@
     .controls p { color:#c3c1bc; line-height:1.9; max-width:500px; }
     .button-row { display:flex; gap:14px; flex-wrap:wrap; margin-top:28px; }
     .demo-button { border:1px solid #aaa; background:transparent; color:white; padding:13px 20px; font:inherit; font-size:13px; letter-spacing:.08em; cursor:pointer; transition:transform .42s cubic-bezier(.22,.72,.2,1),background .42s,color .42s,border-color .42s; }
-    .demo-button:hover { transform:scale(1.025); background:white; color:var(--ink); border-color:white; }
+    .demo-button:hover { transform:scale(1.03); background:white; color:var(--ink); border-color:white; }
     .demo-button:active { transform:scale(.98); transition-duration:.32s; }
     .end { padding:28px 8vw; font-size:11px; color:var(--muted); letter-spacing:.12em; }
     @media (max-width:760px) {
@@ -108,8 +108,10 @@
     let scheduled = false;
     function updateParallax() {
       const rect = section.getBoundingClientRect();
-      const progress = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
-      art.style.transform = `translate3d(0, ${(progress - 0.5) * -76}px, 0)`;
+      const maxScroll = Math.max(1, section.offsetHeight - window.innerHeight);
+      const stageTop = window.scrollY + rect.top;
+      const progress = Math.max(0, Math.min(1, (window.scrollY - stageTop) / maxScroll));
+      art.style.transform = `translate3d(0, ${(0.5 - progress) * 76}px, 0)`;
       scheduled = false;
     }
     window.addEventListener('scroll', () => {

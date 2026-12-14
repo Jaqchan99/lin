@@ -16,7 +16,7 @@ export function HomeHero({ cocktail, index, profile }: HomeHeroProps) {
       data-home-hero-stage
       className="mx-auto w-full max-w-[1440px] px-5 pt-10 pb-20 sm:px-10 sm:pt-16 sm:pb-28 lg:min-h-[150vh] lg:px-16 lg:pt-20 lg:pb-32"
     >
-      <div className="grid gap-14 lg:grid-cols-12 lg:items-end lg:gap-10">
+      <div className="grid gap-14 lg:min-h-[120vh] lg:grid-cols-12 lg:items-center lg:gap-10">
         <div className="flex flex-col gap-10 lg:col-span-7 lg:gap-14">
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] tracking-[0.2em] uppercase">
             <span>{profile.role}</span>
@@ -63,12 +63,12 @@ export function HomeHero({ cocktail, index, profile }: HomeHeroProps) {
         </div>
 
         {cocktail && (
-        <figure className="lg:sticky lg:top-[16vh] lg:col-span-5 lg:self-start">
+        <figure className="lg:sticky lg:top-[16vh] lg:col-span-5 lg:h-[68vh] lg:self-start">
           <Link
             href={`/cocktail/${cocktail.slug}`}
-            className="group block outline-offset-8 focus-visible:outline-2 focus-visible:outline-ink"
+            className="group block h-full outline-offset-8 focus-visible:outline-2 focus-visible:outline-ink"
           >
-            <div className="relative aspect-[4/5] w-full overflow-hidden bg-mist">
+            <div className="relative aspect-[4/5] w-full overflow-hidden bg-mist lg:mx-auto lg:h-[calc(100%-2rem)] lg:w-auto lg:max-w-full">
               <div className="absolute -inset-y-12 inset-x-0 will-change-transform" data-home-hero-parallax>
                 <Image
                   src={cocktail.artwork}

@@ -14,18 +14,19 @@ The migration creates:
 - `cocktail_artworks`
 - `cocktail_publications`
 - `cocktail-images` public Storage bucket
-- RLS policies for public published reads and the single authenticated owner
+- RLS policies for public published reads and authenticated owners
 
 ## Bind LIN's Auth user
 
-Create LIN's Auth user first, then insert exactly one owner row using the user's UUID:
+Create each authorized Auth user first, then insert one owner row per user UUID:
 
 ```sql
 insert into public.owner_settings (owner_user_id)
-values ('REPLACE_WITH_LIN_AUTH_USER_UUID');
+values ('REPLACE_WITH_AUTH_USER_UUID')
+on conflict (owner_user_id) do nothing;
 ```
 
-This insert should be performed from the Supabase dashboard or a service-role migration. There is intentionally no public insert policy for `owner_settings`.
+Owner assignment should be performed by a trusted administrator in the Supabase dashboard or through a server-only migration. There is intentionally no public insert policy for `owner_settings`. The migration `202612170001_multiple_owners.sql` removes the original one-owner constraint; apply it to any environment created from the initial schema.
 
 ## Storage paths
 
